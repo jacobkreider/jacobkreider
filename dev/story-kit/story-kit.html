@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Door Game Story Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* Layout: one US Letter sheet per card, printed edge to edge with a half-inch inner margin.
+   Paper-first, single light look on purpose: it is meant to be printed in black ink. */
+:root {
+    --paper: #ffffff;
+    --desk: #d6ddd9;
+    --ink: #1c2420;
+    --rule: #8d9994;
+    --faint: #c4cdc8;
+    --accent: #1d6a43;
+    --wash: #edf4ef;
+
+    --display: 'Grandstander', 'Comic Sans MS', 'Chalkboard SE', cursive;
+    --body: 'Atkinson Hyperlegible', 'Verdana', sans-serif;
+    --terminal: 'VT323', 'Courier New', monospace;
+
+    color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    background: var(--desk);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 12pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.desk {
+    overflow-x: auto;
+    padding-block: 0.4in;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+.screen-note {
+    max-width: 8.5in;
+    margin: 0 auto 0.3in;
+    font-size: 11pt;
+    line-height: 1.45;
+}
+
+.sheet {
+    width: 8.5in;
+    height: 11in;
+    margin: 0 auto 0.4in;
+    padding: 0.5in;
+    background: var(--paper);
+    box-shadow: 0 2px 10px rgb(28 36 32 / 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 0.16in;
+    overflow: hidden;
+}
+
+@page { size: letter; margin: 0; }
+
+@media print {
+    html, body { background: var(--paper); }
+    .desk { padding: 0; overflow: visible; }
+    .screen-note { display: none; }
+    .sheet { margin: 0; box-shadow: none; break-after: page; }
+    .sheet:last-child { break-after: auto; }
+}
+
+/* ---------- card header and footer ---------- */
+
+.card-head {
+    display: flex;
+    align-items: center;
+    gap: 0.16in;
+    padding-bottom: 0.1in;
+    border-bottom: 3px solid var(--ink);
+}
+
+.card-head svg {
+    width: 0.62in;
+    height: 0.62in;
+    flex: none;
+    color: var(--accent);
+}
+
+.card-head .titles { flex: 1; min-width: 0; }
+
+.card-head h1 {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 30pt;
+    line-height: 1;
+    text-wrap: balance;
+}
+
+.card-head .read-aloud {
+    margin: 0.05in 0 0;
+    font-size: 13pt;
+}
+
+.card-head .tag {
+    flex: none;
+    text-align: right;
+    font-family: var(--terminal);
+    font-size: 15pt;
+    line-height: 1.1;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.in-game {
+    margin-top: auto;
+    border: 1.5px solid var(--accent);
+    background: var(--wash);
+    padding: 0.07in 0.12in;
+    font-family: var(--terminal);
+    font-size: 14.5pt;
+    line-height: 1.15;
+    color: var(--accent);
+}
+
+.in-game b { font-weight: normal; letter-spacing: 0.05em; }
+
+/* ---------- fields ---------- */
+
+.field { display: flex; flex-direction: column; gap: 0.02in; }
+
+.ask {
+    font-weight: 700;
+    font-size: 12pt;
+}
+
+.ask small {
+    font-weight: 400;
+    font-style: italic;
+    font-size: 10.5pt;
+}
+
+/* Wide-ruled lines for the grown-up to write on */
+.lines { display: flex; flex-direction: column; }
+.lines span { height: 0.4in; border-bottom: 1px solid var(--rule); }
+
+/* Kindergarten handwriting lines: solid top, dashed middle, solid baseline */
+.kid-line {
+    position: relative;
+    height: 0.62in;
+    border-top: 1px solid var(--rule);
+    border-bottom: 2px solid var(--ink);
+}
+
+.kid-line::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-top: 1.5px dashed var(--faint);
+}
+
+.draw {
+    position: relative;
+    border: 2.5px solid var(--ink);
+    border-radius: 0.16in;
+    min-height: 1in;
+}
+
+.draw::before {
+    content: attr(data-label);
+    position: absolute;
+    top: 0.06in;
+    left: 0.12in;
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 10pt;
+    color: var(--rule);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.grow { flex: 1; }
+
+.place-box {
+    display: inline-block;
+    width: 0.55in;
+    height: 0.42in;
+    border: 2px solid var(--ink);
+    border-radius: 0.06in;
+    vertical-align: middle;
+    margin-left: 0.06in;
+}
+
+.inline-ask {
+    display: flex;
+    align-items: center;
+    gap: 0.08in;
+    font-weight: 700;
+}
+
+.box {
+    display: inline-block;
+    width: 0.2in;
+    height: 0.2in;
+    border: 1.5px solid var(--ink);
+    border-radius: 0.03in;
+    vertical-align: -0.03in;
+    flex: none;
+}
+
+.row { display: flex; gap: 0.2in; }
+.row > * { min-width: 0; }
+.col { display: flex; flex-direction: column; gap: 0.1in; }
+
+/* ---------- guide page ---------- */
+
+.guide h1 {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 36pt;
+    line-height: 1;
+}
+
+.guide .lede { margin: 0.04in 0 0; font-size: 13pt; line-height: 1.4; }
+
+.guide h2 {
+    margin: 0 0 0.06in;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 16pt;
+    color: var(--accent);
+}
+
+.guide p, .guide li { line-height: 1.38; font-size: 11.5pt; }
+.guide p { margin: 0; }
+.guide ol, .guide ul { margin: 0; padding-left: 0.26in; }
+.guide li + li { margin-top: 0.03in; }
+
+.rules {
+    border: 3px solid var(--ink);
+    border-radius: 0.16in;
+    padding: 0.14in 0.2in;
+}
+
+.rules ol { padding-left: 0.32in; }
+
+.rules li {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 14pt;
+    line-height: 1.25;
+}
+
+.checklist { list-style: none; padding: 0; margin: 0; }
+.checklist li { display: flex; gap: 0.1in; align-items: baseline; }
+.checklist .pages { margin-left: auto; color: var(--rule); font-size: 10.5pt; white-space: nowrap; }
+
+/* ---------- map page ---------- */
+
+.map-key { display: flex; gap: 0.3in; font-size: 12pt; }
+.map-key span { font-weight: 700; }
+
+.map {
+    align-self: center;
+    display: grid;
+    grid-template-columns: 2.05in 0.55in 2.05in 0.55in 2.05in;
+    grid-template-rows: 2.05in 0.55in 2.05in 0.55in 2.05in;
+}
+
+.cell {
+    position: relative;
+    border: 2.5px solid var(--ink);
+    border-radius: 0.14in;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0.08in;
+}
+
+.cell .num {
+    position: absolute;
+    top: 0.05in;
+    left: 0.09in;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 16pt;
+    color: var(--accent);
+}
+
+.cell .name { height: 0.32in; border-bottom: 1px solid var(--rule); }
+
+.path {
+    align-self: center;
+    justify-self: center;
+    width: 0.2in;
+    height: 0.2in;
+    border-radius: 50%;
+    border: 1.5px dotted var(--rule);
+}
+
+/* ---------- place notes table ---------- */
+
+.notes { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.notes th {
+    text-align: left;
+    font-size: 11pt;
+    padding: 0 0.08in 0.05in;
+    border-bottom: 2px solid var(--ink);
+}
+.notes td {
+    height: 0.86in;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+    padding: 0.05in 0.08in;
+}
+.notes td:first-child {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 18pt;
+    color: var(--accent);
+    text-align: center;
+}
+.notes td + td { border-left: 1px solid var(--faint); }
+
+/* ---------- treasure, monster, choice ---------- */
+
+.treasure { display: flex; gap: 0.2in; flex: 1; }
+.treasure + .treasure { border-top: 1.5px dashed var(--faint); padding-top: 0.14in; }
+.treasure .draw { width: 2.5in; flex: none; }
+.treasure .col { flex: 1; min-width: 0; }
+
+.ways { display: flex; flex-direction: column; gap: 0.07in; }
+.way { display: flex; gap: 0.1in; align-items: flex-end; }
+.way > b { flex: none; padding-bottom: 0.05in; }
+.way .box { margin-bottom: 0.08in; }
+.way .fill { flex: 1; height: 0.34in; border-bottom: 1px solid var(--rule); min-width: 0; }
+.way .fill-label { flex: none; padding-bottom: 0.05in; font-size: 10.5pt; color: var(--rule); }
+
+.option {
+    display: flex;
+    gap: 0.16in;
+    padding-top: 0.1in;
+    border-top: 1.5px dashed var(--faint);
+}
+
+.option .letter {
+    flex: none;
+    width: 0.56in;
+    height: 0.56in;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 22pt;
+    display: grid;
+    place-items: center;
+}
+
+.option .col { flex: 1; gap: 0.04in; }
+
+.option-head { display: flex; justify-content: space-between; align-items: center; gap: 0.2in; }
+.outcome { display: flex; gap: 0.3in; font-size: 11pt; }
+.outcome label { display: flex; gap: 0.07in; align-items: center; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <symbol id="i-hero" viewBox="0 0 48 48"><path d="M24 4l5.9 12.6 13.8 1.6-10.2 9.4 2.8 13.6L24 34.4l-12.3 6.8 2.8-13.6L4.3 18.2l13.8-1.6z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/></symbol>
+        <symbol id="i-map" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3"><rect x="4" y="4" width="11" height="11" rx="2"/><rect x="18.5" y="4" width="11" height="11" rx="2"/><rect x="33" y="4" width="11" height="11" rx="2"/><rect x="4" y="18.5" width="11" height="11" rx="2"/><rect x="18.5" y="18.5" width="11" height="11" rx="2"/><rect x="33" y="18.5" width="11" height="11" rx="2"/><rect x="4" y="33" width="11" height="11" rx="2"/><rect x="18.5" y="33" width="11" height="11" rx="2"/><rect x="33" y="33" width="11" height="11" rx="2"/></g></symbol>
+        <symbol id="i-treasure" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"><path d="M12 8h24l8 11-20 22L4 19z"/><path d="M4 19h40M18 8l-4 11 10 22 10-22-4-11"/></g></symbol>
+        <symbol id="i-monster" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M8 44V22a16 16 0 0132 0v22l-5.3-4-5.4 4-5.3-4-5.3 4-5.4-4z"/><circle cx="18" cy="22" r="3.5"/><circle cx="30" cy="22" r="3.5"/><path d="M12 9L8 3M36 9l4-6"/></g></symbol>
+        <symbol id="i-choice" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M24 44V4"/><path d="M24 9h14l5 5-5 5H24"/><path d="M24 23H10l-5 5 5 5h14"/></g></symbol>
+        <symbol id="i-goal" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M10 44V4"/><path d="M10 6h28l-6 9 6 9H10"/></g></symbol>
+        <symbol id="i-title" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="6" width="40" height="28" rx="3"/><path d="M16 44h16M24 34v10M11 15h4M11 22h12"/></g></symbol>
+    </defs>
+</svg>
+
+<div class="desk">
+
+<p class="screen-note">Print this file on US Letter paper with your browser's print command. Turn off headers and footers, and set margins to none or default. There are 13 pages: one page for the grown-up, then the cards.</p>
+
+<!-- ============ GUIDE ============ -->
+<section class="sheet guide">
+    <div>
+        <h1>Door Game Story Kit</h1>
+        <p class="lede">You and your kid write the story on these cards. Claude turns it into a door game you can play from the Projects and Hobbies BBS.</p>
+    </div>
+
+    <div class="row">
+        <div class="col" style="flex: 1.1">
+            <div>
+                <h2>How it works</h2>
+                <ol>
+                    <li>Do one card per sitting, about 15 minutes. Stop while it's still fun.</li>
+                    <li>Your kid draws first. Then you read the questions on the card out loud and write down the answers in their words, even the silly ones.</li>
+                    <li>The place numbers on the map are how the cards link up. Put a number in every <b>Place #</b> box.</li>
+                    <li>When every card is done, photograph each page flat, in good light, one photo per page, and send the photos to Claude.</li>
+                </ol>
+            </div>
+            <div>
+                <h2>When you get stuck, ask</h2>
+                <ul>
+                    <li>What's the silliest thing that could happen?</li>
+                    <li>Is it big or tiny? What color is it?</li>
+                    <li>What does it sound like? What does it smell like?</li>
+                    <li>What is it scared of? What would make it laugh?</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col" style="flex: 1">
+            <div class="rules">
+                <h2>Our rules</h2>
+                <ol>
+                    <li>The kid gets the final say.</li>
+                    <li>Three is the most. Three treasures, three monsters, three choices.</li>
+                    <li>Nobody dies. A wrong move is an "Oops!" and the hero goes back.</li>
+                    <li>Silly is allowed.</li>
+                    <li>Draw first, talk second.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <h2>The cards, in order</h2>
+        <ul class="checklist">
+            <li><span class="box"></span> Card 1: The Hero <span class="pages">1 page</span></li>
+            <li><span class="box"></span> Card 2: The Map, then Place Notes <span class="pages">2 pages</span></li>
+            <li><span class="box"></span> Card 3: Treasures <span class="pages">1 page, 3 treasures</span></li>
+            <li><span class="box"></span> Card 4: Monsters <span class="pages">3 pages, one monster each</span></li>
+            <li><span class="box"></span> Card 5: Choices <span class="pages">3 pages, one choice each</span></li>
+            <li><span class="box"></span> Card 6: The Big Goal <span class="pages">1 page</span></li>
+            <li><span class="box"></span> Bonus: The Title Screen, saved for last once you know the story <span class="pages">1 page</span></li>
+        </ul>
+    </div>
+
+    <div>
+        <h2>What Claude does with it</h2>
+        <p>Claude builds the game from exactly what's on the cards. The drawings become text-art screens, the map becomes the places you walk between, and the cards become what happens there. If something is blank or unclear, Claude asks you about it instead of making it up. Game text stays short, with simple words, so your kid can read some of it.</p>
+    </div>
+
+    <div class="in-game"><b>&gt; TIP:</b> Write the date on each card. It's fun to look back on later.</div>
+</section>
+
+<!-- ============ CARD 1: HERO ============ -->
+<section class="sheet">
+    <header class="card-head">
+        <svg aria-hidden="true"><use href="#i-hero"/></svg>
+        <div class="titles">
+            <h1>The Hero</h1>
+            <p class="read-aloud">Who is the hero of our game? Draw them!</p>
+        </div>
+        <div class="tag">Card 1 of 6<br>Date ________</div>
+    </header>
+
+    <div class="draw grow" data-label="Draw the hero"></div>
+
+    <div class="field">
+        <span class="ask">What is the hero's name?</span>
+        <div class="kid-line"></div>
+    </div>
+
+    <div class="field">
+        <span class="ask">What is the hero's special power?</span>
+        <div class="lines"><span></span><span></span></div>
+    </div>
+
+    <div class="field">
+        <span class="ask">What is the hero scared of?</span>
+        <div class="lines"><span></span></div>
+    </div>
+
+    <div class="field">
+        <span class="ask">What does the hero shout when something good happens?</span>
+        <div class="lines"><span></span></div>
+    </div>
+
+    <div class="field">
+        <span class="ask">Does a friend come along? <small>Optional. Name, and what they're like.</small></span>
+        <div class="lines"><span></span></div>
+    </div>
+
+    <div class="in-game"><b>&gt; IN THE GAME:</b> The hero's picture and name go on the start screen. The power helps in tricky spots, and the scary thing shows up once so the hero can be brave.</div>
+</section>
+
+<!-- ============ CARD 2: MAP ============ -->
+<section class="sheet">
+    <header class="card-head">
+        <svg aria-hidden="true"><use href="#i-map"/></svg>
+        <div class="titles">
+            <h1>The Map</h1>
+            <p class="read-aloud">Draw one place in each box. Draw a line between boxes the hero can walk between.</p>
+        </div>
+        <div class="tag">Card 2 of 6<br>Date ________</div>
+    </header>
+
+    <div class="map-key">
+        <div><span>&#9733; Star</span> = where the hero starts</div>
+        <div><span>X</span> = where the big goal is</div>
+        <div>Write the place's name on the line.</div>
+    </div>
+
+    <div class="map">
+        <div class="cell" style="grid-area: 1 / 1"><span class="num">1</span><div class="name"></div></div>
+        <div class="path" style="grid-area: 1 / 2"></div>
+        <div class="cell" style="grid-area: 1 / 3"><span class="num">2</span><div class="name"></div></div>
+        <div class="path" style="grid-area: 1 / 4"></div>
+        <div class="cell" style="grid-area: 1 / 5"><span class="num">3</span><div class="name"></div></div>
+
+        <div class="path" style="grid-area: 2 / 1"></div>
+        <div class="path" style="grid-area: 2 / 3"></div>
+        <div class="path" style="grid-area: 2 / 5"></div>
+
+        <div class="cell" style="grid-area: 3 / 1"><span class="num">4</span><div class="name"></div></div>
+        <div class="path" style="grid-area: 3 / 2"></div>
+        <div class="cell" style="grid-area: 3 / 3"><span class="num">5</span><div class="name"></div></div>
+        <div class="path" style="grid-area: 3 / 4"></div>
+        <div class="cell" style="grid-area: 3 / 5"><span class="num">6</span><div class="name"></div></div>
+
+        <div class="path" style="grid-area: 4 / 1"></div>
+        <div class="path" style="grid-area: 4 / 3"></div>
+        <div class="path" style="grid-area: 4 / 5"></div>
+
+        <div class="cell" style="grid-area: 5 / 1"><span class="num">7</span><div class="name"></div></div>
+        <div class="path" style="grid-area: 5 / 2"></div>
+        <div class="cell" style="grid-area: 5 / 3"><span class="num">8</span><div class="name"></div></div>
+        <div class="path" style="grid-area: 5 / 4"></div>
+        <div class="cell" style="grid-area: 5 / 5"><span class="num">9</span><div class="name"></div></div>
+    </div>
+
+    <div class="in-game"><b>&gt; IN THE GAME:</b> Each box is a place, and each line is a path. On screen it looks like "1. Walk to the Lava Cave". You don't have to use all nine boxes.</div>
+</section>
+
+<!-- ============ CARD 2: PLACE NOTES ============ -->
+<section class="sheet">
+    <header class="card-head">
+        <svg aria-hidden="true"><use href="#i-map"/></svg>
+        <div class="titles">
+            <h1>Place Notes</h1>
+            <p class="read-aloud">Tell me about each place on the map.</p>
+        </div>
+        <div class="tag">Card 2 of 6<br>Page 2</div>
+    </header>
+
+    <table class="notes">
+        <colgroup><col style="width: 0.55in"><col style="width: 1.9in"><col></colgroup>
+        <thead>
+            <tr><th>#</th><th>Name</th><th>What's there? What does it look, sound or smell like?</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>1</td><td></td><td></td></tr>
+            <tr><td>2</td><td></td><td></td></tr>
+            <tr><td>3</td><td></td><td></td></tr>
+            <tr><td>4</td><td></td><td></td></tr>
+            <tr><td>5</td><td></td><td></td></tr>
+            <tr><td>6</td><td></td><td></td></tr>
+            <tr><td>7</td><td></td><td></td></tr>
+            <tr><td>8</td><td></td><td></td></tr>
+            <tr><td>9</td><td></td><td></td></tr>
+        </tbody>
+    </table>
+
+    <div class="in-game"><b>&gt; IN THE GAME:</b> These words are what the screen says when the hero walks into each place.</div>
+</section>
+
+<!-- ============ CARD 3: TREASURES ============ -->
+<section class="sheet">
+    <header class="card-head">
+        <svg aria-hidden="true"><use href="#i-treasure"/></svg>
+        <div class="titles">
+            <h1>Treasures</h1>
+            <p class="read-aloud">Draw three treasures the hero can find.</p>
+        </div>
+        <div class="tag">Card 3 of 6<br>Date ________</div>
+    </header>
+
+    <div class="treasure">
+        <div class="draw" data-label="Treasure 1"></div>
+        <div class="col">
+            <div class="field"><span class="ask">What is it called?</span><div class="lines"><span></span></div></div>
+            <div class="field"><span class="ask">What does it do? What is it good for?</span><div class="lines"><span></span><span></span></div></div>
+            <div class="inline-ask">Where is it hidden? Place # <span class="place-box"></span></div>
+        </div>
+    </div>
+
+    <div class="treasure">
+        <div class="draw" data-label="Treasure 2"></div>
+        <div class="col">
+            <div class="field"><span class="ask">What is it called?</span><div class="lines"><span></span></div></div>
+            <div class="field"><span class="ask">What does it do? What is it good for?</span><div class="lines"><span></span><span></span></div></div>
+            <div class="inline-ask">Where is it hidden? Place # <span class="place-box"></span></div>
+        </div>
+    </div>
+
+    <div class="treasure">
+        <div class="draw" data-label="Treasure 3"></div>
+        <div class="col">
+            <div class="field"><span class="ask">What is it called?</span><div class="lines"><span></span></div></div>
+            <div class="field"><span class="ask">What does it do? What is it good for?</span><div class="lines"><span></span><span></span></div></div>
+            <div class="inline-ask">Where is it hidden? Place # <span class="place-box"></span></div>
+        </div>
+    </div>
+
+    <div class="in-game"><b>&gt; IN THE GAME:</b> The hero picks these up and carries them in a backpack. Some of them get the hero past a monster.</div>
+</section>
+
+<!-- ============ CARD 4: MONSTERS (x3) ============ -->
+<section class="sheet">
+    <header class="card-head">
+        <svg aria-hidden="true"><use href="#i-monster"/></svg>
+        <div class="titles">
+            <h1>Monster 1</h1>
+            <p class="read-aloud">Who or what is in the hero's way? It can be a creature, or a problem like a locked door.</p>
+        </div>
+        <div class="tag">Card 4 of 6<br>Date ________</div>
+    </header>
+
+    <div class="draw grow" data-label="Draw the monster"></div>
+
+    <div class="row">
+        <div class="field" style="flex: 1"><span class="ask">What is it called?</span><div class="lines"><span></span></div></div>
+        <div class="inline-ask" style="align-self: flex-end">Where does it live? Place # <span class="place-box"></span></div>
+    </div>
+
+    <div class="field"><span class="ask">What does it want?</span><div class="lines"><span></span></div></div>
+    <div class="field"><span class="ask">What makes it laugh, or what is it scared of?</span><div class="lines"><span></span></div></div>
+
+    <div class="field">
+        <span class="ask">How does the hero get past it? <small>Pick one or more.</small></span>
+        <div class="ways">
+            <div class="way"><span class="box"></span><b>Use a treasure.</b> <span class="fill-label">Which one?</span><span class="fill"></span></div>
+            <div class="way"><span class="box"></span><b>Be kind or make friends.</b> <span class="fill-label">How?</span><span class="fill"></span></div>
+            <div class="way"><span class="box"></span><b>Answer a riddle.</b> <span class="fill-label">Riddle:</span><span class="fill"></span></div>
+            <div class="way" style="padding-left: 0.3in"><span class="fill-label">Answer:</span><span class="fill"></span></div>
+            <div class="way"><span class="box"></span><b>Roll the dice and be brave.</b></div>
+        </div>
+    </div>
+
+    <div class="field"><span class="ask">What happens if the hero gets it wrong? <small>This is an "Oops!"</small></span><div class="lines"><span></span></div></div>
+
+    <div class="in-game"><b>&gt; IN THE GAME:</b> The monster blocks the way until the hero gets past it. Getting it wrong is an Oops, never a game over.</div>
+</section>
+
+<section class="sheet">
+    <header class="card-head">
+        <svg aria-hidden="true"><use href="#i-monster"/></svg>
+        <div class="titles">
+            <h1>Monster 2</h1>
+            <p class="read-aloud">Who or what is in the hero's way? It can be a creature, or a problem like a locked door.</p>
+        </div>
+        <div class="tag">Card 4 of 6<br>Date ________</div>
+    </header>
+
+    <div class="draw grow" data-label="Draw the monster"></div>
+
+    <div class="row">
+        <div class="field" style="flex: 1"><span class="ask">What is it called?</span><div class="lines"><span></span></div></div>
+        <div class="inline-ask" style="align-self: flex-end">Where does it live? Place # <span class="place-box"></span></div>
+    </div>
+
+    <div class="field"><span class="ask">What does it want?</span><div class="lines"><span></span></div></div>
+    <div class="field"><span class="ask">What makes it laugh, or what is it scared of?</span><div class="lines"><span></span></div></div>
+
+    <div class="field">
+        <span class="ask">How does the hero get past it? <small>Pick one or more.</small></span>
+        <div class="ways">
+            <div class="way"><span class="box"></span><b>Use a treasure.</b> <span class="fill-label">Which one?</span><span class="fill"></span></div>
+            <div class="way"><span class="box"></span><b>Be kind or make friends.</b> <span class="fill-label">How?</span><span class="fill"></span></div>
+            <div class="way"><span class="box"></span><b>Answer a riddle.</b> <span class="fill-label">Riddle:</span><span class="fill"></span></div>
+            <div class="way" style="padding-left: 0.3in"><span class="fill-label">Answer:</span><span class="fill"></span></div>
+            <div class="way"><span class="box"></span><b>Roll the dice and be brave.</b></div>
+        </div>
+    </div>
+
+    <div class="field"><span class="ask">What happens if the hero gets it wrong? <small>This is an "Oops!"</small></span><div class="lines"><span></span></div></div>
+
+    <div class="in-game"><b>&gt; IN THE GAME:</b> The monster blocks the way until the hero gets past it. Getting it wrong is an Oops, never a game over.</div>
+</section>
+
+<section class="sheet">
+    <header class="card-head">
+        <svg aria-hidden="true"><use href="#i-monster"/></svg>
+        <div class="titles">
+            <h1>Monster 3</h1>
+            <p class="read-aloud">Who or what is in the hero's way? It can be a creature, or a problem like a locked door.</p>
+        </div>
+        <div class="tag">Card 4 of 6<br>Date ________</div>
+    </header>
+
+    <div class="draw grow" data-label="Draw the monster"></div>
+
+    <div class="row">
+        <div class="field" style="flex: 1"><span class="ask">What is it called?</span><div class="lines"><span></span></div></div>
+        <div class="inline-ask" style="align-self: flex-end">Where does it live? Place # <span class="place-box"></span></div>
+    </div>
+
+    <div class="field"><span class="ask">What does it want?</span><div class="lines"><span></span></div></div>
+    <div class="field"><span class="ask">What makes it laugh, or what is it scared of?</span><div class="lines"><span></span></div></div>
+
+    <div class="field">
+        <span class="ask">How does the hero get past it? <small>Pick one or more.</small></span>
+        <div class="ways">
+            <div class="way"><span class="box"></span><b>Use a treasure.</b> <span class="fill-label">Which one?</span><span class="fill"></span></div>
+            <div class="way"><span class="box"></span><b>Be kind or make friends.</b> <span class="fill-label">How?</span><span class="fill"></span></div>
+            <div class="way"><span class="box"></span><b>Answer a riddle.</b> <span class="fill-label">Riddle:</span><span class="fill"></span></div>
+            <div class="way" style="padding-left: 0.3in"><span class="fill-label">Answer:</span><span class="fill"></span></div>
+            <div class="way"><span class="box"></span><b>Roll the dice and be brave.</b></div>
+        </div>
+    </div>
+
+    <div class="field"><span class="ask">What happens if the hero gets it wrong? <small>This is an "Oops!"</small></span><div class="lines"><span></span></div></div>
+
+    <div class="in-game"><b>&gt; IN THE GAME:</b> The monster blocks the way until the hero gets past it. Getting it wrong is an Oops, never a game over.</div>
+</section>
+
+<!-- ============ CARD 5: CHOICES (x3) ============ -->
+<section class="sheet">
+    <header class="card-head">
+        <svg aria-hidden="true"><use href="#i-choice"/></svg>
+        <div class="titles">
+            <h1>Choice 1</h1>
+            <p class="read-aloud">Something happens, and the hero has to decide what to do!</p>
+        </div>
+        <div class="tag">Card 5 of 6<br>Date ________</div>
+    </header>
+
+    <div class="row" style="flex: 1">
+        <div class="draw" style="width: 2.9in; flex: none" data-label="Draw what happens"></div>
+        <div class="col" style="flex: 1">
+            <div class="inline-ask">Where is the hero? Place # <span class="place-box"></span></div>
+            <div class="field"><span class="ask">What happens?</span><div class="lines"><span></span><span></span><span></span></div></div>
+        </div>
+    </div>
+
+    <div class="option">
+        <div class="letter">A</div>
+        <div class="col">
+            <div class="field"><span class="ask">What could the hero do?</span><div class="lines"><span></span></div></div>
+            <div class="field">
+                <div class="option-head"><span class="ask">Then what happens?</span><span class="outcome"><label><span class="box"></span> Hooray!</label><label><span class="box"></span> Oops! Go back</label></span></div>
+                <div class="lines"><span></span><span></span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="option">
+        <div class="letter">B</div>
+        <div class="col">
+            <div class="field"><span class="ask">What could the hero do?</span><div class="lines"><span></span></div></div>
+            <div class="field">
+                <div class="option-head"><span class="ask">Then what happens?</span><span class="outcome"><label><span class="box"></span> Hooray!</label><label><span class="box"></span> Oops! Go back</label></span></div>
+                <div class="lines"><span></span><span></span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="option">
+        <div class="letter">C</div>
+        <div class="col">
+            <div class="field"><span class="ask">What could the hero do? <small>Optional.</small></span><div class="lines"><span></span></div></div>
+            <div class="field">
+                <div class="option-head"><span class="ask">Then what happens?</span><span class="outcome"><label><span class="box"></span> Hooray!</label><label><span class="box"></span> Oops! Go back</label></span></div>
+                <div class="lines"><span></span><span></span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="in-game"><b>&gt; IN THE GAME:</b> The choices show up as 1, 2 and 3, and the player presses a number key to pick one.</div>
+</section>
+
+<section class="sheet">
+    <header class="card-head">
+        <svg aria-hidden="true"><use href="#i-choice"/></svg>
+        <div class="titles">
+            <h1>Choice 2</h1>
+            <p class="read-aloud">Something happens, and the hero has to decide what to do!</p>
+        </div>
+        <div class="tag">Card 5 of 6<br>Date ________</div>
+    </header>
+
+    <div class="row" style="flex: 1">
+        <div class="draw" style="width: 2.9in; flex: none" data-label="Draw what happens"></div>
+        <div class="col" style="flex: 1">
+            <div class="inline-ask">Where is the hero? Place # <span class="place-box"></span></div>
+            <div class="field"><span class="ask">What happens?</span><div class="lines"><span></span><span></span><span></span></div></div>
+        </div>
+    </div>
+
+    <div class="option">
+        <div class="letter">A</div>
+        <div class="col">
+            <div class="field"><span class="ask">What could the hero do?</span><div class="lines"><span></span></div></div>
+            <div class="field">
+                <div class="option-head"><span class="ask">Then what happens?</span><span class="outcome"><label><span class="box"></span> Hooray!</label><label><span class="box"></span> Oops! Go back</label></span></div>
+                <div class="lines"><span></span><span></span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="option">
+        <div class="letter">B</div>
+        <div class="col">
+            <div class="field"><span class="ask">What could the hero do?</span><div class="lines"><span></span></div></div>
+            <div class="field">
+                <div class="option-head"><span class="ask">Then what happens?</span><span class="outcome"><label><span class="box"></span> Hooray!</label><label><span class="box"></span> Oops! Go back</label></span></div>
+                <div class="lines"><span></span><span></span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="option">
+        <div class="letter">C</div>
+        <div class="col">
+            <div class="field"><span class="ask">What could the hero do? <small>Optional.</small></span><div class="lines"><span></span></div></div>
+            <div class="field">
+                <div class="option-head"><span class="ask">Then what happens?</span><span class="outcome"><label><span class="box"></span> Hooray!</label><label><span class="box"></span> Oops! Go back</label></span></div>
+                <div class="lines"><span></span><span></span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="in-game"><b>&gt; IN THE GAME:</b> The choices show up as 1, 2 and 3, and the player presses a number key to pick one.</div>
+</section>
+
+<section class="sheet">
+    <header class="card-head">
+        <svg aria-hidden="true"><use href="#i-choice"/></svg>
+        <div class="titles">
+            <h1>Choice 3</h1>
+            <p class="read-aloud">Something happens, and the hero has to decide what to do!</p>
+        </div>
+        <div class="tag">Card 5 of 6<br>Date ________</div>
+    </header>
+
+    <div class="row" style="flex: 1">
+        <div class="draw" style="width: 2.9in; flex: none" data-label="Draw what happens"></div>
+        <div class="col" style="flex: 1">
+            <div class="inline-ask">Where is the hero? Place # <span class="place-box"></span></div>
+            <div class="field"><span class="ask">What happens?</span><div class="lines"><span></span><span></span><span></span></div></div>
+        </div>
+    </div>
+
+    <div class="option">
+        <div class="letter">A</div>
+        <div class="col">
+            <div class="field"><span class="ask">What could the hero do?</span><div class="lines"><span></span></div></div>
+            <div class="field">
+                <div class="option-head"><span class="ask">Then what happens?</span><span class="outcome"><label><span class="box"></span> Hooray!</label><label><span class="box"></span> Oops! Go back</label></span></div>
+                <div class="lines"><span></span><span></span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="option">
+        <div class="letter">B</div>
+        <div class="col">
+            <div class="field"><span class="ask">What could the hero do?</span><div class="lines"><span></span></div></div>
+            <div class="field">
+                <div class="option-head"><span class="ask">Then what happens?</span><span class="outcome"><label><span class="box"></span> Hooray!</label><label><span class="box"></span> Oops! Go back</label></span></div>
+                <div class="lines"><span></span><span></span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="option">
+        <div class="letter">C</div>
+        <div class="col">
+            <div class="field"><span class="ask">What could the hero do? <small>Optional.</small></span><div class="lines"><span></span></div></div>
+            <div class="field">
+                <div class="option-head"><span class="ask">Then what happens?</span><span class="outcome"><label><span class="box"></span> Hooray!</label><label><span class="box"></span> Oops! Go back</label></span></div>
+                <div class="lines"><span></span><span></span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="in-game"><b>&gt; IN THE GAME:</b> The choices show up as 1, 2 and 3, and the player presses a number key to pick one.</div>
+</section>
+
+<!-- ============ CARD 6: BIG GOAL ============ -->
+<section class="sheet">
+    <header class="card-head">
+        <svg aria-hidden="true"><use href="#i-goal"/></svg>
+        <div class="titles">
+            <h1>The Big Goal</h1>
+            <p class="read-aloud">What does the hero want more than anything in the whole world?</p>
+        </div>
+        <div class="tag">Card 6 of 6<br>Date ________</div>
+    </header>
+
+    <div class="field"><span class="ask">What does the hero want?</span><div class="lines"><span></span><span></span></div></div>
+
+    <div class="row">
+        <div class="field" style="flex: 1"><span class="ask">Who is guarding it?</span><div class="lines"><span></span></div></div>
+        <div class="inline-ask" style="align-self: flex-end">Where is it? Place # <span class="place-box"></span></div>
+    </div>
+
+    <div class="field"><span class="ask">What does the hero need to get it? <small>Which treasures? Who has to help?</small></span><div class="lines"><span></span><span></span></div></div>
+
+    <div class="draw grow" data-label="Draw the hero winning"></div>
+
+    <div class="field"><span class="ask">What does the hero say when they win?</span><div class="lines"><span></span></div></div>
+
+    <div class="in-game"><b>&gt; IN THE GAME:</b> Reaching the goal is the ending. The drawing becomes the "You Win!" screen.</div>
+</section>
+
+<!-- ============ BONUS: TITLE SCREEN ============ -->
+<section class="sheet">
+    <header class="card-head">
+        <svg aria-hidden="true"><use href="#i-title"/></svg>
+        <div class="titles">
+            <h1>The Title Screen</h1>
+            <p class="read-aloud">Every game needs a name and a big title picture. What is our game called?</p>
+        </div>
+        <div class="tag">Bonus card<br>Date ________</div>
+    </header>
+
+    <div class="field">
+        <span class="ask">The name of our game</span>
+        <div class="kid-line"></div>
+        <div class="kid-line"></div>
+    </div>
+
+    <div class="draw grow" data-label="Draw the title picture"></div>
+
+    <div class="field">
+        <span class="ask">Made by</span>
+        <div class="row">
+            <div class="kid-line" style="flex: 1"></div>
+            <div class="kid-line" style="flex: 1"></div>
+        </div>
+    </div>
+
+    <div class="in-game"><b>&gt; IN THE GAME:</b> This is the first thing anyone sees when they open the door from the BBS menu.</div>
+</section>
+
+</div>
+</body>
+</html>
