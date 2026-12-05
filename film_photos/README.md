@@ -9,7 +9,8 @@ film_photos/
 ├── full/           full-size JPEGs (~1800 px on the long side, quality 82), loaded only in the lightbox
 ├── thumbs/         thumbnails (440 px wide, quality 80), loaded by the grids
 ├── manifest.json   record of what tools/add-photos.py has imported (don't edit by hand)
-├── import-options.json   zip entries to skip on import (edit by hand)
+├── import-options.json   per-zip settings: entries to skip, roll prefix (edit by hand)
+├── crosswalks/     one CSV per roll: site filename ↔ zip entry ↔ frame (edit by hand)
 └── README.md       this file
 ```
 
@@ -41,6 +42,20 @@ already has an edited copy (`~2`) in the zip:
   }
 }
 ```
+
+A zip can also set `prefix`, which names its new photos by roll and frame instead of by
+scan filename. The last two digits of a lab scan number are the frame, and the `~2` edit
+suffix is dropped:
+
+```json
+{
+  "2026_Film_-_November_Ektapan_400.zip": { "prefix": "roll-08" }
+}
+```
+
+`005154420025~2.jpg` becomes `roll-08-25.jpg`. If two versions of one frame are both
+imported, the second gets `-2` (`roll-08-25-2.jpg`); add the one you don't want to `skip`.
+The prefix only affects photos imported after it's set; names already in the manifest stay.
 
 Adding an already-imported entry to `skip` leaves its files in place; delete them by hand.
 Removing an entry from `skip` imports it on the next run. Photos are turned upright from
@@ -104,3 +119,34 @@ Names come from the zip filename, lowercased, with the extension dropped and spa
 punctuation replaced by `-`: `IMG 0042.JPG` becomes `img-0042.jpg`. Which roll a photo
 belongs to, its film stock and the month are set in the card's caption on the page, never in
 the filename.
+
+## Whole rolls (one zip per roll)
+
+Roll pages from Roll 08 on are imported from one zip per roll, with a `prefix` in
+`import-options.json` and a crosswalk CSV in `crosswalks/`.
+
+| Roll | Zip (name it exactly this) | Prefix | Crosswalk |
+|---|---|---|---|
+| 08 | `2026_Film_-_November_Ektapan_400.zip` | `roll-08` | `crosswalks/roll-08.csv` |
+
+The manifest keys on the zip's **filename**, so a re-downloaded zip has to keep that name.
+Browsers often add a suffix such as `-1-001`; rename it back first, or the script treats it
+as a new zip and imports every photo again under `-2` names.
+
+### Adding more photos to a roll that's already up
+
+1. Add the photos to the roll's zip (keep the existing entries and their names), and
+   save it under the name in the table above.
+2. Run `python3 tools/add-photos.py --zip PATH/TO/THAT.zip`. Existing photos are skipped;
+   new ones print as `zip entry -> roll-NN-FF.jpg`.
+3. Add a card for each new photo to `film/roll-NN.html`, in frame order, and update the
+   frame count on the roll's tile in `film.html`.
+4. Add a row per new photo to the roll's crosswalk CSV.
+5. Commit `film_photos/` (manifest, crosswalk, JPEGs) with the HTML.
+
+### Starting a new roll
+
+Add the zip to `import-options.json` with the next `roll-NN` prefix, run the script, copy
+`film/roll-template.html` to `film/roll-NN.html`, add a tile at the top of the Rolls list in
+`film.html` (titled `YYYY Month - Film Stock`, e.g. `2026 November - Ektapan 400`), start `crosswalks/roll-NN.csv` with the same columns as `roll-08.csv`, and add
+a line to the table above.

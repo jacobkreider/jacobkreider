@@ -12,7 +12,10 @@ film_photos/full/ and a thumbnail to film_photos/thumbs/, and records the
 entry in film_photos/manifest.json so it is never processed twice.
 
 Entries listed under "skip" in film_photos/import-options.json are left out
-(e.g. a raw scan that already has an edited copy in the zip).
+(e.g. a raw scan that already has an edited copy in the zip). A zip's "prefix"
+in that file names its new photos by roll and frame instead of by scan
+filename: with "prefix": "roll-08", scan 005154420025~2.jpg becomes
+roll-08-25.jpg.
 
 It never modifies the zip, never edits HTML, and writes only under
 film_photos/. Resizing needs ImageMagick (`magick`, or `convert` on older
@@ -101,12 +104,24 @@ def load_manifest():
     return manifest
 
 
-def load_skip_list(zip_key):
-    """Zip entries never to import, from the hand-edited import-options.json."""
+def load_options(zip_key):
+    """This zip's settings from the hand-edited import-options.json."""
     if not OPTIONS_PATH.exists():
-        return set()
+        return {}
     with open(OPTIONS_PATH, encoding="utf-8") as f:
-        return set(json.load(f).get(zip_key, {}).get("skip", []))
+        return json.load(f).get(zip_key, {})
+
+
+def prefixed_name(entry_name, prefix):
+    """With prefix 'roll-08': '.../005154420025~2.jpg' -> 'roll-08-25'.
+
+    Lab scans are named with a 12-digit number whose last two digits are the
+    frame. Anything else falls back to output_name() after the prefix.
+    """
+    match = re.match(r"(\d{12})(?:~\d+)?$", Path(entry_name).stem)
+    if match:
+        return f"{prefix}-{match.group(1)[-2:]}"
+    return f"{prefix}-{output_name(entry_name)}"
 
 
 def save_manifest(manifest):
@@ -190,7 +205,9 @@ def main():
     manifest = load_manifest()
     zip_key = zip_path.name
     known = manifest["zips"].setdefault(zip_key, {})
-    skip = load_skip_list(zip_key)
+    options = load_options(zip_key)
+    skip = set(options.get("skip", []))
+    prefix = options.get("prefix")
 
     # Names already claimed by any entry (from any zip) or by a file on disk.
     taken = {rec["name"] for recs in manifest["zips"].values() for rec in recs.values()}
@@ -219,7 +236,9 @@ def main():
                 elif rec:
                     bucket, name = changed, rec["name"]
                 else:
-                    bucket, name = new, unique_name(output_name(info.filename), taken)
+                    base = (prefixed_name(info.filename, prefix) if prefix
+                            else output_name(info.filename))
+                    bucket, name = new, unique_name(base, taken)
                     taken.add(name)
 
                 if args.dry_run:
@@ -240,8 +259,8 @@ def main():
     missing = sorted(set(known) - in_zip)
     unmatched = sorted(skip - in_zip)
 
-    prefix = "[dry run] would process: " if args.dry_run else ""
-    summary = (f"{prefix}{len(new)} new, {skipped} skipped, {len(changed)} changed, "
+    lead = "[dry run] would process: " if args.dry_run else ""
+    summary = (f"{lead}{len(new)} new, {skipped} skipped, {len(changed)} changed, "
                f"{len(missing)} missing from zip")
     if excluded:
         summary += f", {len(excluded)} excluded by import-options.json"
@@ -269,8 +288,9 @@ def main():
     if new:
         print("\nNew photos:")
         for entry, name in new:
-            renamed = "" if name == output_name(entry) else f"   (renamed from {entry} to avoid a clash)"
-            print(f"  {name}.jpg{renamed}")
+            expected = prefixed_name(entry, prefix) if prefix else output_name(entry)
+            renamed = "" if name == expected else "   (number added to avoid a clash)"
+            print(f"  {entry} -> {name}.jpg{renamed}")
         if not args.dry_run:
             print("\nNext: add a <figure class=\"photo-card\"> block for each new photo "
                   "to its roll page and/or the Favorites grid on film.html, with the "

@@ -237,6 +237,63 @@
         "name": "009377470066-2",
         "size": 2519894
       }
+    },
+    "2026_Film_-_November_Ektapan_400.zip": {
+      "2026 Film - November Ektapan 400/005154420025~2.jpg": {
+        "crc32": 1945309043,
+        "name": "roll-08-25",
+        "size": 4936730
+      },
+      "2026 Film - November Ektapan 400/005154420026~2.jpg": {
+        "crc32": 761532810,
+        "name": "roll-08-26",
+        "size": 2084165
+      },
+      "2026 Film - November Ektapan 400/005154420030~2.jpg": {
+        "crc32": 2608306230,
+        "name": "roll-08-30",
+        "size": 3933921
+      },
+      "2026 Film - November Ektapan 400/005154420033~3.jpg": {
+        "crc32": 345518280,
+        "name": "roll-08-33",
+        "size": 2734290
+      },
+      "2026 Film - November Ektapan 400/005154420046.jpg": {
+        "crc32": 2474454461,
+        "name": "roll-08-46",
+        "size": 3727104
+      },
+      "2026 Film - November Ektapan 400/005154420058~2.jpg": {
+        "crc32": 435666420,
+        "name": "roll-08-58",
+        "size": 3667611
+      },
+      "2026 Film - November Ektapan 400/005154420065~2.jpg": {
+        "crc32": 1585599816,
+        "name": "roll-08-65",
+        "size": 2658251
+      },
+      "2026 Film - November Ektapan 400/005154420068.jpg": {
+        "crc32": 542840673,
+        "name": "roll-08-68",
+        "size": 5467575
+      },
+      "2026 Film - November Ektapan 400/005154420069~2.jpg": {
+        "crc32": 4101911294,
+        "name": "roll-08-69",
+        "size": 3380062
+      },
+      "2026 Film - November Ektapan 400/005154420070~2.jpg": {
+        "crc32": 112863151,
+        "name": "roll-08-70",
+        "size": 3506484
+      },
+      "2026 Film - November Ektapan 400/005154420071~2.jpg": {
+        "crc32": 3766527294,
+        "name": "roll-08-71",
+        "size": 3630512
+      }
     }
   }
 }
