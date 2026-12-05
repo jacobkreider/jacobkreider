@@ -1,6 +1,11 @@
 # film_photos
 
-Images for the Film Photography gallery (`film.html` and `film/roll-NN.html`).
+Images for the Film Photography gallery (`film.html`, `film/roll-NN.html` and
+`film/favorites.html`).
+
+Favorites live in one place: the Favorites grid on `film.html`. `film/favorites.html` has no
+cards of its own; `js/film-favorites.js` copies them from `film.html` when the page loads, so
+adding or removing a favorite on `film.html` updates both.
 
 ## Layout
 

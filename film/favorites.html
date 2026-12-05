@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!--
+FAVORITES PAGE. Don't add photo cards here: js/film-favorites.js copies them from the
+Favorites grid on film.html when the page loads. Add or remove a favorite on film.html
+and it shows up here too.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Favorites · Fun with Film</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&family=Space+Mono&display=swap" rel="stylesheet">
+    <link href="/css/film-styles.css?v=4" rel="stylesheet">
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <nav class="film-nav" aria-label="Site">
+        <ul>
+            <li><a href="/index.html">Home</a></li>
+            <li><a href="/bbs.html">Projects and Hobbies BBS</a></li>
+            <li><a href="/film.html" aria-current="page">Fun with Film</a></li>
+            <li><a href="https://teddykreider.com">Teddy Gallery</a></li>
+            <li><a href="https://neocities.org/site/madp0e7ix">About Me</a></li>
+        </ul>
+    </nav>
+
+    <div class="film-page">
+        <header class="film-header">
+            <p class="film-eyebrow roll-number">Shot on the Pentax 17 Half-Frame</p>
+            <h1>Favorites</h1>
+        </header>
+
+        <div class="sprocket" aria-hidden="true"></div>
+
+        <main id="main">
+            <a class="back-link" href="/film.html">&larr; All rolls</a>
+
+            <p class="roll-note">My favorite frames from every roll.</p>
+
+            <section class="film-section" aria-label="Favorite photos">
+                <p class="favorites-status" role="status">Loading favorites&hellip;
+                    <noscript>This page needs JavaScript. <a href="/film.html#favorites-heading">See the favorites on the main film page</a>.</noscript>
+                </p>
+                <div class="photo-grid" data-gallery data-favorites-from="/film.html"></div>
+            </section>
+        </main>
+
+        <footer class="film-footer">
+            <p>Host your own site on <a href="https://neocities.org">Neocities</a> | Site style and code is available for free use!</p>
+            <p>Webring: <a href='https://webring.dinhe.net/prev/https://jacobkreider.com'>Previous</a> | <a href='https://webring.dinhe.net/next/https://jacobkreider.com'>Next</a></p>
+        </footer>
+    </div>
+
+    <script src="/js/film-gallery.js"></script>
+    <script src="/js/film-favorites.js"></script>
+</body>
+</html>

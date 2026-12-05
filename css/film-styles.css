@@ -212,6 +212,15 @@ button:focus-visible {
     margin-bottom: 0.75rem;
 }
 
+/* Favorites tile sits above the Rolls heading in the same sidebar menu */
+.film-rolls .favorites-menu {
+    margin-bottom: 1.75rem;
+}
+
+.favorites-status {
+    color: var(--film-muted);
+}
+
 .film-rolls .roll-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
