@@ -4,8 +4,9 @@ ROLL PAGE TEMPLATE (not linked from anywhere; copy it, don't edit it)
 
 To add a roll:
   1. Copy this file to film/roll-NN.html (e.g. film/roll-01.html).
-  2. In the copy, delete this comment and fill in the <title>, the roll heading
-     (ROLL NN, film stock, YYYY-MM) and the note about the roll.
+  2. In the copy, delete this comment and fill in the <title> and the heading, both as
+     YYYY Month - Film Stock (e.g. 2026 November - Ektapan 400), and the note about the
+     roll. Change the eyebrow only if it wasn't shot on the Pentax 17.
   3. Run python3 tools/add-photos.py to put the photos in /film_photos/full/ and
      /film_photos/thumbs/, then copy one <figure class="photo-card"> block per photo into
      the grid below. Every photo on the roll goes here, not just favorites.
@@ -26,9 +27,9 @@ Paths here are absolute (/css/..., /film_photos/...) so the page works from film
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Roll NN · Film Stock · Film Photography</title>
+    <title>YYYY Month - Film Stock · Fun with Film</title>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&family=Space+Mono&display=swap" rel="stylesheet">
-    <link href="/css/film-styles.css" rel="stylesheet">
+    <link href="/css/film-styles.css?v=3" rel="stylesheet">
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -37,7 +38,7 @@ Paths here are absolute (/css/..., /film_photos/...) so the page works from film
         <ul>
             <li><a href="/index.html">Home</a></li>
             <li><a href="/bbs.html">Projects and Hobbies BBS</a></li>
-            <li><a href="/film.html" aria-current="page">Film Photography</a></li>
+            <li><a href="/film.html" aria-current="page">Fun with Film</a></li>
             <li><a href="https://teddykreider.com">Teddy Gallery</a></li>
             <li><a href="https://neocities.org/site/madp0e7ix">About Me</a></li>
         </ul>
@@ -45,8 +46,8 @@ Paths here are absolute (/css/..., /film_photos/...) so the page works from film
 
     <div class="film-page">
         <header class="film-header">
-            <h1><span class="roll-number">ROLL NN</span><br>Film Stock</h1>
-            <p class="film-subtitle"><span class="roll-meta">YYYY-MM</span></p>
+            <p class="film-eyebrow roll-number">Shot on the Pentax 17 Half-Frame</p>
+            <h1>YYYY Month - Film Stock</h1>
         </header>
 
         <div class="sprocket" aria-hidden="true"></div>
