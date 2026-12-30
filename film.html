@@ -6,7 +6,7 @@
     <meta name="description" content="Notes and frames from learning to shoot film on a half-frame camera">
     <title>Film Photography</title>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&family=Space+Mono&display=swap" rel="stylesheet">
-    <link href="css/film-styles.css?v=2" rel="stylesheet">
+    <link href="css/film-styles.css?v=5" rel="stylesheet">
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -39,9 +39,47 @@
                 in its caption.</p>
             </section>
 
-            <!-- Favorites come first in the page; on wide screens CSS moves Rolls to a left sidebar.
-                 Narrow screens show Favorites, then Rolls below. -->
+            <!-- The film menu (Favorites tile and Rolls) comes first in the page: wide screens
+                 show it as a left sidebar, narrow screens show it above the Favorites grid. -->
             <div class="film-layout">
+            <nav class="film-section film-rolls" aria-label="Film menu">
+                <!-- Favorites page: film/favorites.html copies its cards from the Favorites grid above -->
+                <ul class="roll-grid favorites-menu">
+                    <li>
+                        <a class="roll-tile" href="film/favorites.html">
+                            <span class="roll-number">BEST OF</span>
+                            <span class="roll-stock">Favorites</span>
+                            <span class="roll-meta">Picks from every roll</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <h2 id="rolls-heading">Rolls</h2>
+                <!--
+                ROLL TILES, newest first. Only rolls with a page get a tile.
+
+                To add a roll: make film/roll-NN.html (copy film/roll-template.html), then copy a
+                whole <li> below to the top of the list and update it.
+
+                Tile title standard: YYYY Month - Film Stock (e.g. 2026 November - Ektapan 400).
+                Use &nbsp; as in the tile below so a wrapped title breaks after the dash.
+
+                Rolls are numbered by lab scan date. Lab orders (first 8 digits of the scan
+                filenames) for rolls without a page yet: 01 00822144, 02 00917687, 03 00927687,
+                04 00937747, 05 00817126, 06 00827126, 07 00837266.
+                -->
+                <ul class="roll-grid">
+                    <li>
+                        <!-- lab order 00515442 -->
+                        <a class="roll-tile" href="film/roll-08.html">
+                            <span class="roll-number">ROLL 08</span>
+                            <span class="roll-stock">2026&nbsp;November&nbsp;- Ektapan&nbsp;400</span>
+                            <span class="roll-meta">11 frames</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
             <section class="film-section film-favorites" aria-labelledby="favorites-heading">
                 <h2 id="favorites-heading">Favorites</h2>
                 <div class="photo-grid" data-gallery>
@@ -544,99 +582,6 @@
                 </div>
             </section>
 
-            <section class="film-section film-rolls" aria-labelledby="rolls-heading">
-                <h2 id="rolls-heading">Rolls</h2>
-                <!--
-                ROLL TILES, newest first.
-
-                A placeholder tile (roll not posted yet) has the is-disabled class,
-                aria-disabled="true", a "coming soon" badge, and NO href, so it can't 404.
-
-                When a roll's page is ready (film/roll-NN.html, copied from film/roll-template.html):
-                  1. add href="film/roll-NN.html" to its <a>
-                  2. remove class="is-disabled" (keep "roll-tile") and aria-disabled="true"
-                  3. delete the <span class="roll-badge">coming soon</span> line
-                  4. replace "developing" with the YYYY-MM it was shot, and fill in the frame count
-                For a new roll, copy a whole <li> to the top of the list.
-
-                Rolls 01-07 are numbered by lab scan date (each tile notes its lab order number,
-                the first 8 digits of the scan filenames). Stocks and frame counts are TBD.
-
-                A finished tile looks like:
-                <li>
-                    <a class="roll-tile" href="film/roll-01.html">
-                        <span class="roll-number">ROLL 01</span>
-                        <span class="roll-stock">Gold 200</span>
-                        <span class="roll-meta">2026-10 · 72 frames</span>
-                    </a>
-                </li>
-                -->
-                <ul class="roll-grid">
-                    <li>
-                        <!-- lab order 00837266 -->
-                        <a class="roll-tile is-disabled" aria-disabled="true">
-                            <span class="roll-number">ROLL 07</span>
-                            <span class="roll-stock">Film stock TBD</span>
-                            <span class="roll-meta">2026-09 · frames TBD</span>
-                            <span class="roll-badge">coming soon</span>
-                        </a>
-                    </li>
-                    <li>
-                        <!-- lab order 00827126 -->
-                        <a class="roll-tile is-disabled" aria-disabled="true">
-                            <span class="roll-number">ROLL 06</span>
-                            <span class="roll-stock">Film stock TBD</span>
-                            <span class="roll-meta">2026-08 · frames TBD</span>
-                            <span class="roll-badge">coming soon</span>
-                        </a>
-                    </li>
-                    <li>
-                        <!-- lab order 00817126 -->
-                        <a class="roll-tile is-disabled" aria-disabled="true">
-                            <span class="roll-number">ROLL 05</span>
-                            <span class="roll-stock">Film stock TBD</span>
-                            <span class="roll-meta">2026-08 · frames TBD</span>
-                            <span class="roll-badge">coming soon</span>
-                        </a>
-                    </li>
-                    <li>
-                        <!-- lab order 00937747 -->
-                        <a class="roll-tile is-disabled" aria-disabled="true">
-                            <span class="roll-number">ROLL 04</span>
-                            <span class="roll-stock">Film stock TBD</span>
-                            <span class="roll-meta">2026-08 · frames TBD</span>
-                            <span class="roll-badge">coming soon</span>
-                        </a>
-                    </li>
-                    <li>
-                        <!-- lab order 00927687 -->
-                        <a class="roll-tile is-disabled" aria-disabled="true">
-                            <span class="roll-number">ROLL 03</span>
-                            <span class="roll-stock">Film stock TBD</span>
-                            <span class="roll-meta">2026-07 · frames TBD</span>
-                            <span class="roll-badge">coming soon</span>
-                        </a>
-                    </li>
-                    <li>
-                        <!-- lab order 00917687 -->
-                        <a class="roll-tile is-disabled" aria-disabled="true">
-                            <span class="roll-number">ROLL 02</span>
-                            <span class="roll-stock">Film stock TBD</span>
-                            <span class="roll-meta">2026-07 · frames TBD</span>
-                            <span class="roll-badge">coming soon</span>
-                        </a>
-                    </li>
-                    <li>
-                        <!-- lab order 00822144 -->
-                        <a class="roll-tile is-disabled" aria-disabled="true">
-                            <span class="roll-number">ROLL 01</span>
-                            <span class="roll-stock">Film stock TBD</span>
-                            <span class="roll-meta">2026-03 · frames TBD</span>
-                            <span class="roll-badge">coming soon</span>
-                        </a>
-                    </li>
-                </ul>
-            </section>
             </div>
         </main>
 

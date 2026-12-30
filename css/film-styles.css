@@ -114,6 +114,11 @@ button:focus-visible {
     text-align: center;
 }
 
+.film-eyebrow {
+    margin: 0 0 0.75rem;
+    text-transform: uppercase;
+}
+
 .film-header h1 {
     margin: 0;
     font-family: var(--font-serif);
@@ -205,6 +210,15 @@ button:focus-visible {
 
 .film-rolls h2 {
     margin-bottom: 0.75rem;
+}
+
+/* Favorites tile sits above the Rolls heading in the same sidebar menu */
+.film-rolls .favorites-menu {
+    margin-bottom: 1.75rem;
+}
+
+.favorites-status {
+    color: var(--film-muted);
 }
 
 .film-rolls .roll-grid {
@@ -560,14 +574,14 @@ html.lightbox-open {
     margin: 0.3rem 0;
 }
 
-/* Narrower screens: Rolls above Favorites instead of beside them */
+/* Narrower screens: the film menu above Favorites instead of beside them */
 @media (max-width: 900px) {
     .film-layout {
         grid-template-columns: minmax(0, 1fr);
         gap: 0;
     }
 
-    /* Page order: Favorites, then Rolls below */
+    /* Page order: the film menu, then Favorites below */
     .film-favorites,
     .film-rolls {
         grid-column: auto;
@@ -578,6 +592,8 @@ html.lightbox-open {
         position: static;
         max-height: none;
         overflow: visible;
+        margin: 0 0 2.5rem;
+        padding: 0;
     }
 
     .film-rolls h2 {
