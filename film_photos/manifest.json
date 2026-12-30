@@ -294,6 +294,78 @@
         "name": "roll-08-71",
         "size": 3630512
       }
+    },
+    "2026_Film_-_November_Ektapan_400_Push_1.zip": {
+      "01_felix-couch-gaming-1.jpg": {
+        "crc32": 2859270256,
+        "name": "roll-09-01-f-couch-gaming-1",
+        "size": 6399308
+      },
+      "02_teddy-reading-2026-november-2_VC01.jpg": {
+        "crc32": 2677799659,
+        "name": "roll-09-02-t-reading-2026-november-2-vc01",
+        "size": 367995
+      },
+      "03_lindsey-silhouette-2026-november.jpg": {
+        "crc32": 4173747291,
+        "name": "roll-09-03-l-silhouette-2026-november",
+        "size": 270607
+      },
+      "04_teddy-felix-baking-2026-november.jpg": {
+        "crc32": 1767492925,
+        "name": "roll-09-04-t-f-baking-2026-november",
+        "size": 3277468
+      },
+      "05_teddy-video-game-2026-november.jpg": {
+        "crc32": 600753494,
+        "name": "roll-09-05-t-video-game-2026-november",
+        "size": 2081053
+      },
+      "06_ltf-2026-november.jpg": {
+        "crc32": 547587912,
+        "name": "roll-09-06-ltf-2026-november",
+        "size": 2497871
+      },
+      "07_felix-camera-couch-2026-november.jpg": {
+        "crc32": 217079010,
+        "name": "roll-09-07-f-camera-couch-2026-november",
+        "size": 2772959
+      },
+      "08_felix-camera-couch-2026-november_1.jpg": {
+        "crc32": 126756414,
+        "name": "roll-09-08-f-camera-couch-2026-november-1",
+        "size": 1886400
+      },
+      "09_felix-camera-couch-2026-november_2.jpg": {
+        "crc32": 2705174090,
+        "name": "roll-09-09-f-camera-couch-2026-november-2",
+        "size": 2871180
+      },
+      "10_lindsey-felix-antlers-2026-november.jpg": {
+        "crc32": 508777043,
+        "name": "roll-09-10-l-f-antlers-2026-november",
+        "size": 1721459
+      },
+      "11_teddy-felix-dough-2026-november.jpg": {
+        "crc32": 3853403105,
+        "name": "roll-09-11-t-f-dough-2026-november",
+        "size": 2260289
+      },
+      "12_lindsey-dough-2026-november.jpg": {
+        "crc32": 1832676981,
+        "name": "roll-09-12-l-dough-2026-november",
+        "size": 2091359
+      },
+      "13_teddy-camera-2026-november.jpg": {
+        "crc32": 824222062,
+        "name": "roll-09-13-t-camera-2026-november",
+        "size": 2953568
+      },
+      "14_felix-music-room-2026-november.jpg": {
+        "crc32": 3276565242,
+        "name": "roll-09-14-f-music-room-2026-november",
+        "size": 1397461
+      }
     }
   }
 }

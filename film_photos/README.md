@@ -133,6 +133,13 @@ Roll pages from Roll 08 on are imported from one zip per roll, with a `prefix` i
 | Roll | Zip (name it exactly this) | Prefix | Crosswalk |
 |---|---|---|---|
 | 08 | `2026_Film_-_November_Ektapan_400.zip` | `roll-08` | `crosswalks/roll-08.csv` |
+| 09 | `2026_Film_-_November_Ektapan_400_Push_1.zip` | `roll-09` | `crosswalks/roll-09.csv` |
+
+Roll 09 (lab order 00515279) was scanned before Roll 08 but built into a page after it, so
+its tile sits above Roll 08's on `film.html` even though its number is higher. Its zip held
+already-edited, individually renamed exports rather than numbered scans, so the frame
+numbers on its page and in its crosswalk are sequential (edit order), not true scan frame
+numbers.
 
 The manifest keys on the zip's **filename**, so a re-downloaded zip has to keep that name.
 Browsers often add a suffix such as `-1-001`; rename it back first, or the script treats it

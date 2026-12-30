@@ -39,6 +39,7 @@
                 grid.appendChild(document.importNode(card, true));
             });
 
+            if (window.shuffleFavoritesGrid) window.shuffleFavoritesGrid(grid);
             if (status) status.remove();
         })
         .catch(fail);
